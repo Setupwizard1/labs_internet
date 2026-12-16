@@ -1,0 +1,113 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Отчёт ЛР3</title>
+<style>
+  @page { size: A4; margin: 20mm 15mm 20mm 25mm; }
+  body { font-family: "Times New Roman", serif; font-size: 14pt; line-height: 1.5; color: #000; }
+  .title-page { height: 257mm; position: relative; page-break-after: always; }
+  .title-top { position: absolute; top: 0; right: 0; text-align: right; font-size: 14pt; line-height: 1.5; }
+  .title-middle { position: absolute; top: 45%; left: 0; right: 0; text-align: center; font-size: 18pt; font-weight: bold; }
+  h1 { font-size: 16pt; text-align: center; margin: 0 0 12pt; }
+  h2 { font-size: 14pt; margin: 18pt 0 8pt; }
+  p { margin: 0 0 8pt; text-align: justify; text-indent: 1.25cm; }
+  ul, ol { margin: 0 0 8pt 1.25cm; }
+  li { margin-bottom: 4pt; }
+  .task { background: #f4f4f4; border-left: 3pt solid #888; padding: 8pt 12pt; margin: 8pt 0; font-style: italic; text-indent: 0; }
+  code { font-family: "Courier New", monospace; font-size: 11pt; background: #f0f0f0; padding: 1pt 3pt; }
+  pre { font-family: "Courier New", monospace; font-size: 10pt; background: #f7f7f7; border: 1pt solid #ccc; padding: 8pt; overflow-x: auto; line-height: 1.3; }
+  table { border-collapse: collapse; width: 100%; margin: 8pt 0; font-size: 12pt; }
+  th, td { border: 1pt solid #000; padding: 4pt 6pt; text-align: left; }
+  th { background: #e8e8e8; }
+  .fig { text-align: center; margin: 10pt 0; text-indent: 0; }
+  .fig-caption { text-align: center; font-size: 12pt; font-style: italic; margin-top: 4pt; text-indent: 0; }
+  .no-indent { text-indent: 0; }
+</style>
+</head>
+<body>
+
+<!-- ===== ТИТУЛЬНЫЙ ЛИСТ ===== -->
+<div class="title-page">
+  <div class="title-top">
+    Сергеева М.А.<br>
+    ИБМ3-54Б
+  </div>
+  <div class="title-middle">
+    Отчёт по лабораторной работе №3<br>
+    «Знакомство с Node, npm. Верстка интерфейса с карточками»
+  </div>
+</div>
+
+<!-- ===== ВВЕДЕНИЕ ===== -->
+<h1>Введение</h1>
+<p>Тема работы: фан-сайт по игре Deltarune. Цель лабораторной работы — знакомство с Node.js и npm, освоение вёрстки интерфейса с карточками, реализация страницы списка с фильтрацией и страницы подробнее, работа с mock-коллекцией данных, добавление и удаление карточек, организация кнопки «Домой» в хедере обеих страниц.</p>
+
+<h2>Условие задания</h2>
+<div class="task">
+Знакомство с node, npm. Верстка интерфейса с карточками (страница списка с фильтрацией и страница подробнее), данные получать через mock объекты (коллекция). Добавить кнопку добавления (копировать первую карточку), кнопку удаления карточки. В хедере на обеих страницах должна быть кнопка Домой.
+</div>
+
+<!-- ===== СТРУКТУРА ПРОЕКТА ===== -->
+<h1>1. Структура проекта</h1>
+<p>Проект представляет собой Node.js-приложение с Express-сервером, раздающим статику из папки <code>public</code>. Структура:</p>
+<pre>deltarune-fan-site/
+├── package.json          — метаданные и зависимость express
+├── server.js             — Node/Express-сервер, маршруты / и /detail
+└── public/
+    ├── index.html        — страница списка карточек
+    ├── detail.html       — страница подробнее
+    ├── style.css         — стили в палитре Deltarune
+    ├── mock-data.js      — mock-коллекция charactersCollection
+    ├── app.js            — логика списка (фильтр, добавить, удалить)
+    └── detail.js         — логика страницы подробнее</pre>
+
+<p>Все сущности переименованы под тему: <code>characterId</code>, <code>characterName</code>, <code>darkWorld</code>, <code>chapterAppears</code>, <code>soulColor</code>, <code>characterRole</code>, <code>charactersCollection</code>.</p>
+
+<h1>2. Серверная часть</h1>
+<p>Файл <code>server.js</code> запускает Express-сервер на порту 3000. Сервер раздаёт статику из <code>public</code> и обрабатывает два маршрута: <code>/</code> отдаёт <code>index.html</code>, <code>/detail</code> отдаёт <code>detail.html</code>.</p>
+<pre>const express = require('express');
+const path = require('path');
+const app = express();
+const PORT = 3000;
+
+app.use(express.static(path.join(__dirname, 'public')));
+
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+app.get('/detail', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'detail.html'));
+});
+app.listen(PORT, () => console.log(`http://localhost:${PORT}`));</pre>
+
+<h1>3. Mock-коллекция данных</h1>
+<p>В файле <code>mock-data.js</code> определён массив <code>charactersCollection</code> из пяти объектов-персонажей: Kris, Susie, Ralsei, Lancer, Noelle Holiday. Каждый объект содержит поля <code>characterId</code>, <code>characterName</code>, <code>darkWorld</code>, <code>chapterAppears</code>, <code>soulColor</code>, <code>characterRole</code>, <code>characterDescription</code>, <code>characterImage</code>.</p>
+
+<h1>4. Страница списка с фильтрацией</h1>
+<p>Страница <code>index.html</code> содержит хедер с кнопкой «Домой», поле поиска по имени, выпадающий список фильтра по Тёмному миру, кнопку «+ Добавить» и контейнер <code>characterList</code> для карточек.</p>
+
+<p>Логика в <code>app.js</code>:</p>
+<ul>
+  <li>рабочая копия коллекции <code>let characters = [...charactersCollection]</code>;</li>
+  <li>функция <code>fillWorldFilter()</code> заполняет <code>select</code> уникальными значениями <code>darkWorld</code> через <code>Set</code>;</li>
+  <li>функция <code>renderCharacterList()</code> фильтрует массив по имени (метод <code>includes</code>) и по выбранному миру, затем формирует HTML карточек;</li>
+  <li>кнопка «+ Добавить» копирует первый элемент коллекции через spread-оператор, присваивает новый <code>characterId</code> и добавляет в начало массива;</li>
+  <li>кнопка «Удалить» на карточке удаляет элемент из массива методом <code>filter</code> и перерисовывает список;</li>
+  <li>ссылка «Подробнее» ведёт на <code>/detail?id=&lt;characterId&gt;</code>.</li>
+</ul>
+
+<h1>5. Страница подробнее</h1>
+<p>Страница <code>detail.html</code> получает <code>id</code> из query-параметра через <code>URLSearchParams</code>, находит персонажа в <code>charactersCollection</code> методом <code>find</code> и отображает его поля: изображение, имя, Тёмный мир, главу, цвет SOUL, роль, описание. В хедере присутствует кнопка «Домой».</p>
+
+<h1>6. Стилизация</h1>
+<p>Палитра взята с сайта deltarune.com: <code>#000000</code> (фон), <code>#ffffff</code> (текст и рамки), <code>#09ABD3</code> (акцент), <code>#06687f</code> (hover), <code>#1230c8</code> и <code>#0a1d82</code> (хедер). Шрифт — пиксельный <code>Press Start 2P</code>. Кнопки и панели имеют квадратные белые рамки толщиной 3–4 px, <code>border-radius: 0</code>, <code>image-rendering: pixelated</code>.</p>
+
+<h1>7. Проверка в Network</h1>
+<p>При открытии <code>http://localhost:3000</code> во вкладке Network браузера виден GET-запрос <code>index.html</code>. Вкладка Response содержит HTML-код страницы списка, что подтверждает корректную отдачу статики сервером.</p>
+
+<h1>Заключение</h1>
+<p>В ходе работы освоены Node.js и npm, настроен Express-сервер, реализованы две страницы с роутингом, mock-коллекция данных, фильтрация по имени и по Тёмному миру, добавление и удаление карточек, кнопка «Домой» в хедере обеих страниц. Все сущности переименованы под тему фан-сайта Deltarune.</p>
+
+</body>
+</html>
